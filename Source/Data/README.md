@@ -30,6 +30,14 @@ python3 -m curation.compilers.update_bpmfvs_variant_db \
 This will update `bpmfvs-pua.txt` and `bpmfvs-variants.txt` respectively. After
 that, make a pull request so that the maintainers can review the changes.
 
+## Generating BPMF reading for new entries
+
+One way to do that is through a guessing tool to generate a rough reading
+first then verify it by human.
+```
+python3 -m curation.builders.reading_guesser <(echo 橘子皮)
+```
+
 ## Editorial Rule
 
 See https://github.com/openvanilla/McBopomofo/wiki/詞庫開發說明
