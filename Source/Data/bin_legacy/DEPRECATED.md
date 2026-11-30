@@ -20,13 +20,13 @@ All active Python tools have been migrated to the new `curation/` package struct
 | `derive_associated_phrases.py` | `curation/builders/phrase_deriver.py` | Associated phrases v2 |
 | `self-score-test.py` | `curation/validators/score_validator.py` | Quality validation |
 | `nonCJK_filter.py` | `curation/utils/text_filter.py` | Text filtering utility |
+| `bpmfmap.py` | `curation/builders/reading_guesser.py` (`mcbpmf-guess`) | Mapping helper; `scripts/map_bpmf.py` retired |
 
 ### CLI Scripts → `scripts/` Directory
 
 | Legacy Tool | New Location | Notes |
 |------------|--------------|-------|
 | `count.occurrence.py` | `scripts/count_occurrences.py` | Phrase occurrence counter |
-| `bpmfmap.py` | `scripts/map_bpmf.py` | BPMF mapping helper |
 | Analysis tools | `scripts/analyze_data.py` | Data quality analysis |
 
 ### Configuration
