@@ -70,74 +70,45 @@ class GuessTest(unittest.TestCase):
         self.index = build_value_index(lm_from_text(SAMPLE_DATA))
         self.legacy: dict[str, str] = {}
 
-    def guess(self, text: str, exclude: Optional[str] = None, gap: float = 1.5):
-        return rg.guess(text, self.index, self.legacy, gap, exclude)
+    def guess(self, text: str, exclude: Optional[str] = None):
+        return rg.guess(text, self.index, self.legacy, exclude)
 
     def test_heteronym_is_read_in_context(self):
         # Alone, 行 is ㄒㄧㄥˊ; inside the phrase 銀行 it is ㄏㄤˊ.
-        self.assertEqual(self.guess("行")[0], ["ㄒㄧㄥˊ"])
+        self.assertEqual(self.guess("行"), ["ㄒㄧㄥˊ"])
         self.assertEqual(
-            self.guess("銀行存款")[0], ["ㄧㄣˊ", "ㄏㄤˊ", "ㄘㄨㄣˊ", "ㄎㄨㄢˇ"]
+            self.guess("銀行存款"), ["ㄧㄣˊ", "ㄏㄤˊ", "ㄘㄨㄣˊ", "ㄎㄨㄢˇ"]
         )
 
     def test_hidden_phrase_falls_back_to_single_characters(self):
-        self.assertEqual(self.guess("銀行", exclude="銀行")[0], ["ㄧㄣˊ", "ㄒㄧㄥˊ"])
+        self.assertEqual(self.guess("銀行", exclude="銀行"), ["ㄧㄣˊ", "ㄒㄧㄥˊ"])
 
     def test_bu_before_fourth_tone_becomes_second_tone(self):
-        self.assertEqual(self.guess("不怕")[0], ["ㄅㄨˊ", "ㄆㄚˋ"])
+        self.assertEqual(self.guess("不怕"), ["ㄅㄨˊ", "ㄆㄚˋ"])
 
     def test_bu_before_other_tones_becomes_fourth_tone(self):
-        self.assertEqual(self.guess("不鬼")[0], ["ㄅㄨˋ", "ㄍㄨㄟˇ"])
+        self.assertEqual(self.guess("不鬼"), ["ㄅㄨˋ", "ㄍㄨㄟˇ"])
 
     def test_bu_rule_works_in_both_directions(self):
         lm = lm_from_text("ㄅㄨˊ 不 -3.0\nㄅㄨˋ 不 -3.4\nㄍㄨㄟˇ 鬼 -5.5\n")
         index = build_value_index(lm)
-        syllables, _ = rg.guess("不鬼", index, {})
+        syllables = rg.guess("不鬼", index, {})
         self.assertEqual(syllables, ["ㄅㄨˋ", "ㄍㄨㄟˇ"])
 
     def test_bu_at_the_end_is_left_alone(self):
-        self.assertEqual(self.guess("怕不")[0], ["ㄆㄚˋ", "ㄅㄨˋ"])
+        self.assertEqual(self.guess("怕不"), ["ㄆㄚˋ", "ㄅㄨˋ"])
 
     def test_bu_inside_a_lexicon_phrase_keeps_the_phrase_reading(self):
         lm = lm_from_text("ㄅㄨˋ-ㄆㄚˋ 不怕 -4.0\nㄅㄨˊ 不 -3.0\nㄆㄚˋ 怕 -5.0\n")
-        syllables, _ = rg.guess("不怕", build_value_index(lm), {})
+        syllables = rg.guess("不怕", build_value_index(lm), {})
         self.assertEqual(syllables, ["ㄅㄨˋ", "ㄆㄚˋ"])
 
-    def test_unknown_character_gets_a_placeholder_and_a_note(self):
-        syllables, notes = self.guess("A怕")
-        self.assertEqual(syllables, ["?", "ㄆㄚˋ"])
-        self.assertEqual([(n.position, n.kind) for n in notes], [(0, rg.UNKNOWN)])
+    def test_unknown_character_gets_a_placeholder(self):
+        self.assertEqual(self.guess("A怕"), ["?", "ㄆㄚˋ"])
 
     def test_character_known_only_to_legacy_tables(self):
         self.legacy = {"鯊": "ㄕㄚ"}
-        syllables, notes = self.guess("鯊怕")
-        self.assertEqual(syllables, ["ㄕㄚ", "ㄆㄚˋ"])
-        self.assertEqual(
-            [(n.position, n.kind) for n in notes], [(0, rg.NOT_IN_LEXICON)]
-        )
-
-    def test_close_second_reading_is_flagged_with_alternatives(self):
-        _, notes = self.guess("行")
-        self.assertEqual(len(notes), 1)
-        self.assertEqual(notes[0].kind, rg.AMBIGUOUS)
-        self.assertEqual(notes[0].alternatives, ("ㄒㄧㄥˊ", "ㄏㄤˊ"))
-
-    def test_gap_controls_what_is_flagged(self):
-        self.assertEqual(self.guess("行", gap=0.1)[1], [])  # 0.4 apart
-        self.assertEqual(self.guess("重")[1], [])  # 2.5 apart
-        self.assertEqual(len(self.guess("重", gap=3.0)[1]), 1)
-
-    def test_lexicon_phrases_and_clear_cases_are_not_flagged(self):
-        self.assertEqual(self.guess("銀行")[1], [])
-        self.assertEqual(self.guess("怕")[1], [])  # single reading
-        self.assertEqual(self.guess("不怕")[1], [])  # handled by the 不 rule
-
-    def test_format_notes(self):
-        syllables, notes = self.guess("A行")
-        self.assertEqual(
-            rg.format_notes(syllables, notes),
-            "A@1: unknown character; 行@2: ㄒㄧㄥˊ* | ㄏㄤˊ",
-        )
+        self.assertEqual(self.guess("鯊怕"), ["ㄕㄚ", "ㄆㄚˋ"])
 
 
 class SegmentTest(unittest.TestCase):
@@ -171,14 +142,6 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(
             out, "銀行存款 ㄧㄣˊ ㄏㄤˊ ㄘㄨㄣˊ ㄎㄨㄢˇ\n不怕 ㄅㄨˊ ㄆㄚˋ\n"
         )
-
-    def test_annotate_and_review_only(self):
-        out = self.run_main("銀行\n行\n", "--annotate")
-        self.assertEqual(
-            out, "銀行 ㄧㄣˊ ㄏㄤˊ\n行 ㄒㄧㄥˊ\t# REVIEW 行@1: ㄒㄧㄥˊ* | ㄏㄤˊ\n"
-        )
-        out = self.run_main("銀行\n行\n", "--review-only")
-        self.assertEqual(out, "行 ㄒㄧㄥˊ\t# REVIEW 行@1: ㄒㄧㄥˊ* | ㄏㄤˊ\n")
 
     def test_missing_lexicon_is_reported(self):
         err = io.StringIO()

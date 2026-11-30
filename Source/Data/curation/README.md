@@ -25,7 +25,6 @@ After installation, the following command-line tools are available:
 - `mcbpmf-derive-phrases` - Generates associated phrase suggestions
 - `mcbpmf-guess` - Guesses bopomofo readings for new phrases (replaces `bpmfmap.py`)
 - `mcbpmf-validate-scores` - Validates and scores dictionary data quality
-- `mcbpmf-validate-readings` - Validates hand-edited reading files against the lexicon
 - `mcbpmf-filter-non-cjk` - Filters out non-CJK characters
 
 ## Development

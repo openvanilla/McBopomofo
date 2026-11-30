@@ -27,7 +27,6 @@ compilers : Data compilation tools
 
 validators : Validation and analysis tools
     - score_validator: Validates and tests dictionary data quality
-    - reading_validator: Validates hand-edited reading files
 
 utils : General utilities
     - text_filter: Text filtering utilities for CJK characters

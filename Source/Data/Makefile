@@ -118,7 +118,6 @@ format:
 		curation/compilers/postprocess.py \
 		curation/utils/lmreader.py \
 		curation/utils/reading_index.py \
-		curation/validators/reading_validator.py \
 		tests/*.py
 
 typecheck:
@@ -126,8 +125,7 @@ typecheck:
 		curation/analyzers/find_cover_issues.py \
 		curation/builders/reading_guesser.py \
 		curation/compilers/postprocess.py \
-		curation/utils/reading_index.py \
-		curation/validators/reading_validator.py
+		curation/utils/reading_index.py
 
 
 ANALYZE_LIMIT = 50
