@@ -107,6 +107,13 @@ class GuessTest(unittest.TestCase):
         self.assertEqual(self.guess("A怕"), ["?", "ㄆㄚˋ"])
 
     def test_character_known_only_to_legacy_tables(self):
+        """
+        This tests reading_guesser's fallback to legacy 注音對照表
+        (heterophony1.list / BPMFBase.txt) when a character is missing from the
+        compiled lexicon (data.txt).  The fallback should never happen, but I
+        understand why we need this, all because of --lexicon option for custom
+        data.txt path.
+        """
         self.legacy = {"鯊": "ㄕㄚ"}
         self.assertEqual(self.guess("鯊怕"), ["ㄕㄚ", "ㄆㄚˋ"])
 
