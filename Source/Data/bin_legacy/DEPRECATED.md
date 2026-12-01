@@ -21,12 +21,12 @@ All active Python tools have been migrated to the new `curation/` package struct
 | `self-score-test.py` | `curation/validators/score_validator.py` | Quality validation |
 | `nonCJK_filter.py` | `curation/utils/text_filter.py` | Text filtering utility |
 | `bpmfmap.py` | `curation/builders/reading_guesser.py` (`mcbpmf-guess`) | Mapping helper; `scripts/map_bpmf.py` retired |
+| `count.occurrence.py` | `curation/builders/occurrence_counter.py` (`mcbpmf-count-occurrences`) | Phrase occurrence counter; `scripts/count_occurrences.py` retired |
 
 ### CLI Scripts → `scripts/` Directory
 
 | Legacy Tool | New Location | Notes |
 |------------|--------------|-------|
-| `count.occurrence.py` | `scripts/count_occurrences.py` | Phrase occurrence counter |
 | Analysis tools | `scripts/analyze_data.py` | Data quality analysis |
 
 ### Configuration
@@ -39,12 +39,6 @@ All active Python tools have been migrated to the new `curation/` package struct
 - **Purpose**: Validates Big5/CNS/UTF-8 character encoding categories in BPMFBase.txt
 - **Usage**: `swift audit_encoding.swift` (from bin_legacy/ directory)
 - **Status**: **Still usable** - Standalone utility, not yet migrated
-
-### C Implementation (`C_Version/`)
-- **Purpose**: Fast single-phrase occurrence counting in text corpus
-- **Usage**: `C_Version/count.bash <phrase>`
-- **Status**: **Phased out** - Superseded by Python implementation
-- **Note**: Kept for performance comparison and historical reference
 
 ### Sample Preparation (`Sample_Prep/`)
 - **Purpose**: Training corpus preparation and filtering
@@ -149,11 +143,6 @@ config.read(CONFIG_FILE)
 # Encoding audit (still useful)
 cd bin_legacy
 swift audit_encoding.swift
-
-# C version (if needed for performance testing)
-cd bin_legacy/C_Version
-export TEXTPOOL=/path/to/corpus
-./count.bash 測試詞
 ```
 
 ## Key Contributors (Historical Credit)

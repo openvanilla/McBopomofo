@@ -40,6 +40,7 @@ notebook = [
 [project.scripts]
 # Library modules with proper main() functions
 mcbpmf-build-freq = "curation.builders.frequency_builder:main"
+mcbpmf-count-occurrences = "curation.builders.occurrence_counter:main"
 mcbpmf-compile = "curation.compilers.main_compiler:main"
 mcbpmf-compile-plain = "curation.compilers.plain_bpmf_compiler:main"
 mcbpmf-derive-phrases = "curation.builders.phrase_deriver:main"

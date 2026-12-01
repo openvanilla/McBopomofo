@@ -22,6 +22,7 @@ After installation, the following command-line tools are available:
 - `mcbpmf-compile` - Main build script: combines all source files into data.txt
 - `mcbpmf-compile-plain` - Builds data-plain-bpmf.txt for traditional Bopomofo mode
 - `mcbpmf-build-freq` - Generates PhraseFreq.txt from phrase.occ and exclusion.txt
+- `mcbpmf-count-occurrences` - Counts phrase occurrences in a text corpus
 - `mcbpmf-derive-phrases` - Generates associated phrase suggestions
 - `mcbpmf-guess` - Guesses bopomofo readings for new phrases (replaces `bpmfmap.py`)
 - `mcbpmf-validate-scores` - Validates and scores dictionary data quality
