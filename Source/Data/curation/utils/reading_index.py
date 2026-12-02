@@ -10,10 +10,6 @@ from typing import Union
 
 from .lmreader import read_lm
 
-# Marks a result line that still needs a human look. The guesser appends it,
-# the validator warns when it is still there.
-REVIEW_HINT_MARKER = "\t# REVIEW"
-
 # value -> [(reading, score)], best score first
 ValueIndex = dict[str, list[tuple[str, float]]]
 
@@ -47,21 +43,3 @@ def load_value_index(path: Union[str, Path]) -> ValueIndex:
     """Read a McBopomofo LM file (such as data.txt) as a value index."""
 
     return build_value_index(read_lm(str(path)))
-
-
-def build_syllable_tables(
-    index: ValueIndex,
-) -> tuple[set[str], dict[str, set[str]]]:
-    """Return every syllable that occurs, and the syllables seen for each char."""
-
-    syllables: set[str] = set()
-    attested: dict[str, set[str]] = defaultdict(set)
-
-    for value, entries in index.items():
-        for reading, _ in entries:
-            parts = reading.split("-")
-            syllables.update(parts)
-            for char, syllable in zip(value, parts):
-                attested[char].add(syllable)
-
-    return syllables, dict(attested)
