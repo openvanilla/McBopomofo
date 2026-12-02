@@ -1756,6 +1756,7 @@
 慂 ㄉㄨㄥˋ dong4 2j/4 utf8
 憅 ㄉㄨㄥˋ dong4 2j/4 utf8
 硧 ㄉㄨㄥˋ dong4 2j/4 utf8
+硐 ㄉㄨㄥˋ dong4 2j/4 utf8
 端 ㄉㄨㄢ duan 2j0 big5
 耑 ㄉㄨㄢ duan 2j0 big5
 偳 ㄉㄨㄢ duan 2j0 big5
@@ -7173,6 +7174,7 @@
 郀 ㄎㄨ ku dj utf8
 鮬 ㄎㄨ ku dj utf8
 𣗺 ㄎㄨ ku dj utf8
+堀 ㄎㄨ ku dj big5
 空 ㄎㄨㄥ kong dj/ big5
 崆 ㄎㄨㄥ kong dj/ big5
 倥 ㄎㄨㄥ kong dj/ big5
