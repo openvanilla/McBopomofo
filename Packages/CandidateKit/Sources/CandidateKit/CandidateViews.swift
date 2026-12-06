@@ -114,11 +114,7 @@ internal final class CandidatePanel: NSPanel {
 }
 
 internal final class CandidateBackdropView: NSView {
-    var cornerRadius = CandidateStyle.Decoration.defaultCornerRadius {
-        didSet {
-            needsLayout = true
-        }
-    }
+    @Invalidating(.layout) var cornerRadius = CandidateStyle.Decoration.defaultCornerRadius
 
     private let effectView: NSView
     private let contentView: NSView
@@ -354,15 +350,9 @@ internal final class CandidateCanvasView: NSView {
         item.setAccessibilitySelected(true)
     }
     var onAppearanceChange: (() -> Void)?
-    var separatorRects: [NSRect] = [] {
-        didSet { needsDisplay = true }
-    }
-    var spotlightRect: NSRect? {
-        didSet { needsDisplay = true }
-    }
-    var spotlightAlpha: CGFloat = 1 {
-        didSet { needsDisplay = true }
-    }
+    @Invalidating(.display) var separatorRects: [NSRect] = []
+    @Invalidating(.display) var spotlightRect: NSRect? = nil
+    @Invalidating(.display) var spotlightAlpha: CGFloat = 1
 
     override var isFlipped: Bool { true }
     override var isOpaque: Bool { false }
@@ -396,31 +386,12 @@ internal final class CandidateCanvasView: NSView {
 
 internal final class CandidateItemView: NSView {
     let candidateIndex: Int
-    var indexText: String {
-        didSet {
-            needsDisplay = true
-        }
-    }
-    var showsIndexText: Bool {
-        didSet {
-            needsDisplay = true
-        }
-    }
-    var selected: Bool {
-        didSet {
-            needsDisplay = true
-        }
-    }
-    var selectionColors: CandidateSelectionColors {
-        didSet {
-            needsDisplay = true
-        }
-    }
+    @Invalidating(.display) var indexText = ""
+    @Invalidating(.display) var showsIndexText = false
+    @Invalidating(.display) var selected = false
+    @Invalidating(.display) var selectionColors = CandidateSelectionColors.system
     var onSelect: ((Int) -> Void)?
     var onConfirm: ((Int) -> Void)?
-    var outerCornerRadius = CandidateStyle.Decoration.defaultCornerRadius {
-        didSet { needsDisplay = true }
-    }
 
     private let candidate: Candidate
     private let metrics: CandidateMetrics
@@ -483,7 +454,7 @@ internal final class CandidateItemView: NSView {
         if selected {
             selectionColors.background.setFill()
             let inset = CandidateStyle.Decoration.selectionInset
-            let radius = max(0, outerCornerRadius - inset)
+            let radius = max(0, metrics.cornerRadius - inset)
             NSBezierPath(
                 roundedRect: bounds.insetBy(dx: inset, dy: inset),
                 xRadius: radius,
