@@ -80,7 +80,6 @@ internal final class CandidateRenderer {
             view.showsIndexText = item.showsIndexText
             view.selected = item.candidateIndex == selection
             view.selectionColors = colors
-            view.outerCornerRadius = layout.cornerRadius
         }
         canvas.spotlightRect = layout.spotlightRect
         canvas.spotlightAlpha = 1

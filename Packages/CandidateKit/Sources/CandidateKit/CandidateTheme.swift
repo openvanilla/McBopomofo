@@ -23,7 +23,7 @@
 
 import AppKit
 
-internal struct CandidateSelectionColors {
+internal struct CandidateSelectionColors: Equatable {
     let background: NSColor
     let foreground: NSColor
 
