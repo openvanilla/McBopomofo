@@ -98,12 +98,24 @@ internal enum CandidateThemeResolver {
         UserDefaults.standard.object(forKey: "AppleAccentColor") == nil
     }
 
+    // Avoid Bundle(identifier:) here because this process has no bundle for another application,
+    // and the first miss makes CoreFoundation create a bundle for every loaded framework.
+    private static var accentColors: [String: NSColor?] = [:]
+
     static func perApplicationAccentColor(bundleIdentifier: String?) -> NSColor? {
         guard let bundleIdentifier, !bundleIdentifier.isEmpty else {
             return nil
         }
-        let bundle = Bundle(identifier: bundleIdentifier) ?? applicationBundle(bundleIdentifier)
-        guard let bundle,
+        if let color = accentColors[bundleIdentifier] {
+            return color
+        }
+        let color = applicationAccentColor(bundleIdentifier)
+        accentColors[bundleIdentifier] = color
+        return color
+    }
+
+    private static func applicationAccentColor(_ bundleIdentifier: String) -> NSColor? {
+        guard let bundle = applicationBundle(bundleIdentifier),
             let colorName = bundle.object(forInfoDictionaryKey: "NSAccentColorName") as? String,
             !colorName.isEmpty
         else {
