@@ -962,6 +962,56 @@ class KeyHandlerBopomofoTests: XCTestCase {
         XCTAssertTrue(empty is InputState.Empty, "\(state)")
     }
 
+    // The numeric keypad Enter key reports keyCode 76 with charCode 3
+    // (NSEnterCharacter) instead of Return's charCode 13; it must commit
+    // the composing buffer just like Return.
+    func testCommittingWithNumericKeypadEnter() {
+        let associatedPhrasesEnabled = Preferences.associatedPhrasesEnabled
+        Preferences.associatedPhrasesEnabled = false
+        defer {
+            Preferences.associatedPhrasesEnabled = associatedPhrasesEnabled
+        }
+
+        var state: InputState = InputState.Empty()
+        for key in Array("su3cl3").map({ String($0) }) {
+            let input = KeyHandlerInput(
+                inputText: key, keyCode: 0, charCode: charCode(key), flags: [],
+                isVerticalMode: false)
+            handler.handle(input: input, state: state) { newState in
+                state = newState
+            } errorCallback: {
+            }
+        }
+        XCTAssertTrue(state is InputState.Inputting, "\(state)")
+
+        let enter = KeyHandlerInput(
+            inputText: "\u{3}", keyCode: KeyCode.enter.rawValue, charCode: 3,
+            flags: .numericPad, isVerticalMode: false)
+        XCTAssertTrue(enter.isReturnOrEnter)
+        var committing: InputState?
+        var empty: InputState?
+        var count = 0
+        let result = handler.handle(input: enter, state: state) { newState in
+            switch count {
+            case 0:
+                committing = newState
+            case 1:
+                empty = newState
+            default:
+                break
+            }
+            count += 1
+        } errorCallback: {
+        }
+
+        XCTAssertTrue(result)
+        XCTAssertTrue(committing is InputState.Committing, "\(state)")
+        if let committing = committing as? InputState.Committing {
+            XCTAssertEqual(committing.poppedText, "你好")
+        }
+        XCTAssertTrue(empty is InputState.Empty, "\(state)")
+    }
+
     func testDelete() {
         let associatedPhrasesEnabled = Preferences.associatedPhrasesEnabled
         Preferences.associatedPhrasesEnabled = false

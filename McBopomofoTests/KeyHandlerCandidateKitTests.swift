@@ -342,6 +342,17 @@ final class KeyHandlerCandidatePreferenceTests: XCTestCase {
         fixture.send("\r", flags: .shift, keyCode: 36)
         XCTAssertEqual(fixture.selections, [0])
     }
+
+    // The numeric keypad Enter key (keyCode 76, charCode 3) must select the
+    // highlighted candidate just like the main keyboard Return key.
+    func testNumericKeypadEnterSelectsHighlightedCandidate() throws {
+        let fixture = try CandidateKeyFixture(vertical: false, expandable: false)
+        defer { fixture.controller.visible = false }
+        fixture.controller.selectedCandidateIndex = 2
+        fixture.send(
+            "\u{3}", flags: .numericPad, keyCode: KeyCode.enter.rawValue)
+        XCTAssertEqual(fixture.selections, [2])
+    }
 }
 
 @MainActor
