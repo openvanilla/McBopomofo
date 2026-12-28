@@ -9497,6 +9497,7 @@
 蚙 ㄑㄧㄢˊ qian2 fu06 big5
 軡 ㄑㄧㄢˊ qian2 fu06 big5
 榩 ㄑㄧㄢˊ qian2 fu06 big5
+墘 ㄑㄧㄢˊ qian2 fu06 big5
 㦮 ㄑㄧㄢˊ qian2 fu06 utf8
 㸫 ㄑㄧㄢˊ qian2 fu06 utf8
 䈤 ㄑㄧㄢˊ qian2 fu06 utf8
@@ -9647,7 +9648,6 @@
 萁 ㄑㄧˊ qi2 fu6 big5
 蜞 ㄑㄧˊ qi2 fu6 big5
 埼 ㄑㄧˊ qi2 fu6 big5
-墘 ㄑㄧˊ qi2 fu6 big5
 蠐 ㄑㄧˊ qi2 fu6 big5
 頎 ㄑㄧˊ qi2 fu6 big5
 懠 ㄑㄧˊ qi2 fu6 big5
