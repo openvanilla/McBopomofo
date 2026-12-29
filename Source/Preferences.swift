@@ -36,6 +36,7 @@ private let kSelectPhraseAfterCursorAsCandidateKey = "SelectPhraseAfterCursorAsC
 private let kMoveCursorAfterSelectingCandidateKey = "MoveCursorAfterSelectingCandidate"
 private let kUseHorizontalCandidateListPreferenceKey = "UseHorizontalCandidateList"
 private let kUseExpandableCandidateWindowKey = "UseExpandableCandidateWindow"
+private let kShowCangjieCodesKey = "ShowCangjieCodes"
 private let kChooseCandidateUsingSpaceKey = "ChooseCandidateUsingSpaceKey"
 private let kChineseConversionEnabledKey = "ChineseConversionEnabled"
 private let kHalfWidthPunctuationEnabledKey = "HalfWidthPunctuationEnable"
@@ -228,6 +229,7 @@ class Preferences: NSObject {
             kSelectPhraseAfterCursorAsCandidateKey,
             kUseHorizontalCandidateListPreferenceKey,
             kUseExpandableCandidateWindowKey,
+            kShowCangjieCodesKey,
             kChooseCandidateUsingSpaceKey,
             kChineseConversionEnabledKey,
             kHalfWidthPunctuationEnabledKey,
@@ -260,6 +262,7 @@ class Preferences: NSObject {
             Preferences.moveCursorAfterSelectingCandidate
         Preferences.useHorizontalCandidateList = Preferences.useHorizontalCandidateList
         Preferences.useExpandableCandidateWindow = Preferences.useExpandableCandidateWindow
+        Preferences.showCangjieCodes = Preferences.showCangjieCodes
         Preferences.chineseConversionEnabled = Preferences.chineseConversionEnabled
         Preferences.halfWidthPunctuationEnabled = Preferences.halfWidthPunctuationEnabled
         Preferences.selectCandidateWithNumericKeypad = Preferences.selectCandidateWithNumericKeypad
@@ -315,6 +318,9 @@ class Preferences: NSObject {
 
     @UserDefault(key: kUseExpandableCandidateWindowKey, defaultValue: false)
     @objc static var useExpandableCandidateWindow: Bool
+
+    @UserDefault(key: kShowCangjieCodesKey, defaultValue: false)
+    @objc static var showCangjieCodes: Bool
 
     @UserDefault(key: kChooseCandidateUsingSpaceKey, defaultValue: true)
     @objc static var chooseCandidateUsingSpace: Bool
@@ -648,6 +654,7 @@ extension Preferences {
         lines.append("  - Function Keyboard Layout: \(Preferences.functionKeyboardLayout)")
         lines.append(
             "  - Use Expandable Candidate Window: \(Preferences.useExpandableCandidateWindow)")
+        lines.append("  - Show Cangjie Codes: \(Preferences.showCangjieCodes)")
         lines.append("  - Candidate Keys: \(Preferences.candidateKeys)")
         lines.append(
             "  - Selection Mode: \(Preferences.selectPhraseAfterCursorAsCandidate ? "After Cursor" : "Before Cursor")"

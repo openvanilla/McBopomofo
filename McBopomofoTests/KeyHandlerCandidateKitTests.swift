@@ -28,6 +28,65 @@ import XCTest
 
 @MainActor
 final class KeyHandlerCandidatePreferenceTests: XCTestCase {
+    func testCangjieDetailsPreserveDisplayTextAndReading() throws {
+        let saved = Preferences.showCangjieCodes
+        defer { Preferences.showCangjieCodes = saved }
+        let input = try XCTUnwrap(
+            McBopomofoInputMethodController(server: nil, delegate: nil, client: nil))
+        let candidate = InputState.Candidate(
+            reading: "ㄊㄞˊ", value: "台", displayText: "台 (ㄊㄞˊ)", rawValue: "臺")
+        let others = ["你好", "冗", "，", "台A", "😀"].map {
+            InputState.Candidate(reading: "", value: $0, displayText: $0, rawValue: $0)
+        }
+        input.state = InputState.ChoosingCandidate(
+            composingBuffer: "台", cursorIndex: 1, candidates: [candidate] + others,
+            useVerticalMode: false)
+
+        let controllers: [CandidateController] = [
+            HorizontalCandidateController(), VerticalCandidateController(expandable: false),
+            VerticalCandidateController(expandable: true),
+        ]
+        for controller in controllers {
+            controller.delegate = input
+            Preferences.showCangjieCodes = true
+            controller.reloadData()
+            XCTAssertEqual(controller.candidates[0].displayString, "台 (ㄊㄞˊ)")
+            XCTAssertEqual(controller.candidates[0].accessibilityReading, "ㄊㄞˊ")
+            XCTAssertEqual(
+                controller.candidates.map(\.detail),
+                ["戈口 IR", "人弓火 ONF · 女弓木 VND", "月竹弓 BHN", nil, nil, nil])
+            XCTAssertEqual(candidate.value, "台")
+
+            Preferences.showCangjieCodes = false
+            controller.reloadData()
+            XCTAssertTrue(controller.candidates.allSatisfy { $0.detail == nil })
+        }
+    }
+
+    func testCangjieDetailsDoNotReplaceActionHints() throws {
+        let saved = Preferences.showCangjieCodes
+        defer { Preferences.showCangjieCodes = saved }
+        Preferences.showCangjieCodes = true
+        let input = try XCTUnwrap(
+            McBopomofoInputMethodController(server: nil, delegate: nil, client: nil))
+        let controller = HorizontalCandidateController()
+        controller.delegate = input
+        let candidates = [
+            InputState.Candidate(reading: "ㄕㄤˋ", value: "上", displayText: "上", rawValue: "上")
+        ]
+        let choosing = InputState.ChoosingCandidate(
+            composingBuffer: "上", cursorIndex: 1, candidates: candidates, useVerticalMode: false)
+        input.state = InputState.AssociatedPhrases(
+            previousState: choosing, prefixCursorIndex: 1, prefixReading: "ㄕㄤˋ", prefixValue: "上",
+            selectedIndex: 0, candidates: candidates, useVerticalMode: false, autoTriggered: true)
+        controller.reloadData()
+        XCTAssertEqual(controller.candidates.first?.detail, "⇧ ⏎")
+
+        input.state = InputState.ChoosingPunctuationList(choosingCandidate: choosing)
+        controller.reloadData()
+        XCTAssertNil(controller.candidates.first?.detail)
+    }
+
     func testCandidateControllerRuntimeClassAndArrowDirections() throws {
         XCTAssertTrue(
             NSClassFromString("CKCandidateController") === CandidateKit.CandidateController.self)

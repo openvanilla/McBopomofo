@@ -27,6 +27,49 @@ import InputMethodKit
 import NotifierUI
 import SystemCharacterInfo
 
+@MainActor
+private enum CangjieDetail {
+    // Some Unihan entries list several decompositions in a different order
+    // from the primary key sequence. Show the roots for that exact sequence.
+    private static let roots = Dictionary(
+        uniqueKeysWithValues: zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜重"))
+
+    // CandidateKit asks for the whole list on every reload. Cache individual
+    // characters, including misses, without retaining the user's phrases.
+    private static let cache: NSCache<NSString, NSString> = {
+        let cache = NSCache<NSString, NSString>()
+        cache.countLimit = 2048
+        return cache
+    }()
+
+    static func text(for value: String) -> String? {
+        var parts: [String] = []
+        for character in value {
+            let code = code(for: String(character))
+            // A partial result would associate codes with the wrong characters.
+            guard !code.isEmpty else { return nil }
+            parts.append(code)
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private static func code(for character: String) -> String {
+        if let cached = cache.object(forKey: character as NSString) {
+            return cached as String
+        }
+        let entry = try? UnihanDictionary.shared?.read(string: character)
+        let code: String
+        if let keys = entry?.canjieKeys, !keys.isEmpty {
+            let components = keys.compactMap { roots[$0] }
+            code = components.count == keys.count ? "\(String(components)) \(keys)" : keys
+        } else {
+            code = entry?.canjie ?? ""
+        }
+        cache.setObject(code as NSString, forKey: character as NSString)
+        return code
+    }
+}
+
 extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegate {
 
     func candidateCountForController(_ controller: CandidateController) -> UInt {
@@ -181,8 +224,15 @@ extension McBopomofoInputMethodController: @MainActor CandidateControllerDelegat
     func candidateController(
         _ controller: CandidateController, detailAtIndex index: UInt
     ) -> String? {
-        // Action hints occupy the detail area; readings remain available to VoiceOver.
-        (state as? InputState.AssociatedPhrases)?.autoTriggered == true ? "⇧ ⏎" : nil
+        if (state as? InputState.AssociatedPhrases)?.autoTriggered == true {
+            return "⇧ ⏎"
+        }
+        guard let choosing = state as? InputState.ChoosingCandidate,
+            !(choosing is InputState.ChoosingPunctuationList), Preferences.showCangjieCodes
+        else { return nil }
+
+        // displayText can include a reading to disambiguate homographs.
+        return CangjieDetail.text(for: choosing.candidates[Int(index)].value)
     }
 
     func candidateController(

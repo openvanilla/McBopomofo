@@ -207,6 +207,7 @@
 "Candidate List Style:" = "候選詞呈現方式：";
 "Vertical" = "垂直列表";
 "Horizontal" = "水平列表";
+"Show Cangjie codes" = "在選字窗顯示倉頡碼";
 "Candidate Text Size:" = "選字窗文字大小：";
 "Move cursor after selection" = "選字之後自動移動游標位置";
 "Shift + Letter Keys:" = "Shift + 字母鍵：";

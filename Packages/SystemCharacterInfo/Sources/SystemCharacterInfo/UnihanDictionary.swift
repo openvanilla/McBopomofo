@@ -76,27 +76,17 @@ public class UnihanDictionary {
         }
     }
 
-    private var db: Connection
+    private let db: Connection
 
     public init() throws {
-        self.db = try Connection(path)
+        self.db = try Connection(path, readonly: true)
     }
 
     public func read(string: String) throws -> UnihanEntry {
-        let table = Table("unihan_dict")
-        let uchr = Expression<String>("uchr")
-        let query = table.filter(uchr == string).limit(1)
-        let result = try db.prepare(query)
-        let rows = Array(result)
-        guard let row = rows.first else {
+        let sql = "SELECT info FROM unihan_dict WHERE uchr = ? LIMIT 1"
+        guard let info = try db.scalar(sql, string) as? String else {
             throw SystemCharacterInfoError.notFound
         }
-        let info = SQLite.Expression<String?>("info")
-        let infoString = try? row.get(info)
-        guard let infoString else {
-            throw SystemCharacterInfoError.notFound
-        }
-        let entry = UnihanEntryParser.parse(from: infoString)
-        return entry
+        return UnihanEntryParser.parse(from: info)
     }
 }

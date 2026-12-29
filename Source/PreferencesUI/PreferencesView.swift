@@ -135,7 +135,6 @@ private struct WindowToolbarConfigurator: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        context.coordinator.selectedTab = selectedTab
         DispatchQueue.main.async {
             if let window = nsView.window {
                 context.coordinator.configure(
@@ -483,6 +482,12 @@ private struct BasicPreferencesView: View {
                     .disabled(preferences.useHorizontalCandidateList)
                     .fixedSize()
                 }
+            }
+
+            PreferenceRow {
+                Toggle(
+                    localized("Show Cangjie codes"),
+                    isOn: $preferences.showCangjieCodes)
             }
 
             PreferenceRow(localized("Candidate Text Size:")) {

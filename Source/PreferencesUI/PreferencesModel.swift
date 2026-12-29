@@ -129,6 +129,14 @@ final class PreferencesViewModel: NSObject, ObservableObject {
         }
     }
 
+    var showCangjieCodes: Bool {
+        get { Preferences.showCangjieCodes }
+        set {
+            objectWillChange.send()
+            Preferences.showCangjieCodes = newValue
+        }
+    }
+
     var candidateListTextSize: CGFloat {
         get { Preferences.candidateListTextSize }
         set {

@@ -146,6 +146,20 @@ final class PreferencesTests {
         }
     }
 
+    @Test
+    func testShowCangjieCodesDefaultsAndPersistence() {
+        #expect(!Preferences.showCangjieCodes)
+        Preferences.populateDefaults()
+        #expect(UserDefaults.standard.object(forKey: "ShowCangjieCodes") as? Bool == false)
+
+        for savedValue in [true, false] {
+            Preferences.showCangjieCodes = savedValue
+            #expect(UserDefaults.standard.object(forKey: "ShowCangjieCodes") as? Bool == savedValue)
+            Preferences.populateDefaults()
+            #expect(Preferences.showCangjieCodes == savedValue)
+        }
+    }
+
     @Test("Test horizontal candidate list preference")
     func testUseHorizontalCandidateList() {
         #expect(Preferences.useHorizontalCandidateList == false)
