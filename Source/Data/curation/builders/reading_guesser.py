@@ -26,6 +26,7 @@ from ..utils.reading_index import ValueIndex, load_value_index
 UNKNOWN_READING = "?"
 UNKNOWN_SCORE = -20.0  # fallback-node score; worse than any lexicon node
 MAX_SPAN = 16  # longest substring looked up in the lexicon
+TRAILING_PARTICLE_READINGS = {"啦": "ㄌㄚ˙"}
 
 
 @dataclass(frozen=True)
@@ -117,6 +118,17 @@ def apply_bu_rule(text: str, syllables: list[str], single: list[bool]) -> None:
             syllables[k] = "ㄅㄨˊ" if syllables[k + 1].endswith("ˋ") else "ㄅㄨˋ"
 
 
+def apply_trailing_particle_rule(
+    text: str, syllables: list[str], single: list[bool]
+) -> None:
+    """Trailing standalone particle (e.g. 啦 -> ㄌㄚ˙)."""
+
+    if text and single[-1] and len(syllables) == len(text):
+        override = TRAILING_PARTICLE_READINGS.get(text[-1])
+        if override is not None:
+            syllables[-1] = override
+
+
 def guess(
     text: str,
     index: ValueIndex,
@@ -135,6 +147,7 @@ def guess(
             single[seg.start] = True
 
     apply_bu_rule(text, syllables, single)
+    apply_trailing_particle_rule(text, syllables, single)
 
     return syllables
 
