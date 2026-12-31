@@ -328,7 +328,6 @@ public class CandidateController: NSWindowController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(preferredScrollerStyleDidChange),
             name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
-        refreshTheme()
     }
 
     public required init?(coder: NSCoder) {

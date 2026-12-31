@@ -102,8 +102,10 @@ internal enum CandidateThemeResolver {
         guard let bundleIdentifier, !bundleIdentifier.isEmpty else {
             return nil
         }
-        let bundle = Bundle(identifier: bundleIdentifier) ?? applicationBundle(bundleIdentifier)
-        guard let bundle,
+        // Do not call Bundle(identifier:) to fetch the bundle, since the input method application
+        // contains no other bundles. Calling that method would incur performance penalty while
+        // still returning nil. For details, see #1001
+        guard let bundle = applicationBundle(bundleIdentifier),
             let colorName = bundle.object(forInfoDictionaryKey: "NSAccentColorName") as? String,
             !colorName.isEmpty
         else {
