@@ -901,6 +901,11 @@ extension McBopomofoInputMethodController {
 
         candidateController.synchronizeTheme(
             clientAppearance: NSApp.effectiveAppearance,
+            // Use the frontmost app instead of the client, because the client is not always the app
+            // that the user is typing in. In a save panel, the client is the system service
+            // com.apple.appkit.xpc.openAndSavePanelService. That identifier does not resolve to an
+            // app, so the highlight would use the system accent color instead of the app's own.
+            // See #1001 for details
             clientBundleIdentifier: NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         )
         candidateController.keyLabelFont = font(
