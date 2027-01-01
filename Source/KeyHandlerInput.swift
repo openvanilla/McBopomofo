@@ -69,8 +69,19 @@ class KeyHandlerInput: NSObject {
     }
 
     @objc init(event: NSEvent, isVerticalMode: Bool) {
-        inputText = event.characters
-        inputTextIgnoringModifiers = event.charactersIgnoringModifiers
+        // The numeric keypad Enter key (keyCode 76) may report no characters
+        // at all; normalize it to NSEnterCharacter so that it is not dropped
+        // by the empty-inputText check in KeyHandler before it can commit or
+        // select a candidate like the main keyboard Return key does.
+        if event.keyCode == KeyCode.enter.rawValue,
+            event.characters?.isEmpty ?? true
+        {
+            inputText = "\u{3}"
+            inputTextIgnoringModifiers = "\u{3}"
+        } else {
+            inputText = event.characters
+            inputTextIgnoringModifiers = event.charactersIgnoringModifiers
+        }
         keyCode = event.keyCode
         flags = event.modifierFlags
         useVerticalMode = isVerticalMode
@@ -132,6 +143,15 @@ class KeyHandlerInput: NSObject {
 
     @objc var isEnter: Bool {
         KeyCode(rawValue: keyCode) == KeyCode.enter
+    }
+
+    // The main keyboard Return key reports charCode 13, while the numeric
+    // keypad Enter key reports keyCode 76 with charCode 3
+    // (NSEnterCharacter), or no character at all. Treat both as the same
+    // key so keypad Enter commits/selects like Return in every input
+    // state, not only while choosing a candidate.
+    @objc var isReturnOrEnter: Bool {
+        charCode == 13 || (isEnter && (charCode == 3 || charCode == 0))
     }
 
     @objc var isTab: Bool {

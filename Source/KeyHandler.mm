@@ -379,7 +379,7 @@ InputMode InputModePlainBopomofo = @"org.openvanilla.inputmethod.McBopomofo.Plai
     }
 
     // Caps Lock processing : if Caps Lock is on, temporarily disable bopomofo.
-    if (charCode == 8 || charCode == 13 || input.isAbsorbedArrowKey || input.isExtraChooseCandidateKey || input.isCursorForward || input.isCursorBackward) {
+    if (charCode == 8 || input.isReturnOrEnter || input.isAbsorbedArrowKey || input.isExtraChooseCandidateKey || input.isCursorForward || input.isCursorBackward) {
         // do nothing if backspace is pressed -- we ignore the key
     } else if (input.isCapsLockOn) {
         // process all possible combination, we hope.
@@ -513,7 +513,7 @@ InputMode InputModePlainBopomofo = @"org.openvanilla.inputmethod.McBopomofo.Plai
 
     // see if we have composition if Enter/Space is hit and buffer is not empty
     // this is bit-OR'ed so that the tone marker key is also taken into account
-    composeReading |= (!_bpmfReadingBuffer->isEmpty() && (charCode == 32 || charCode == 13));
+    composeReading |= (!_bpmfReadingBuffer->isEmpty() && (charCode == 32 || input.isReturnOrEnter));
     if (composeReading) {
         // combine the reading
         std::string reading = _bpmfReadingBuffer->syllable().composedString();
@@ -684,7 +684,7 @@ InputMode InputModePlainBopomofo = @"org.openvanilla.inputmethod.McBopomofo.Plai
     }
 
     // MARK: Enter
-    if (charCode == 13) {
+    if (input.isReturnOrEnter) {
         if (_inputMode == InputModeBopomofo && input.isControlHold) {
             NSString *string = @"";
             if (Preferences.controlEnterOutput == ControlEnterOutputOff) {
@@ -1327,7 +1327,7 @@ InputMode InputModePlainBopomofo = @"org.openvanilla.inputmethod.McBopomofo.Plai
     }
 
     // Enter
-    if (charCode == 13) {
+    if (input.isReturnOrEnter) {
         if (![self.delegate keyHandler:self didRequestWriteUserPhraseWithState:state]) {
             errorCallback();
             return YES;
@@ -1408,7 +1408,7 @@ InputMode InputModePlainBopomofo = @"org.openvanilla.inputmethod.McBopomofo.Plai
             stateCallback(exapneded);
             return YES;
         }
-        if (input.isShiftHold && (charCode == 13 || input.isEnter)) {
+        if (input.isShiftHold && input.isReturnOrEnter) {
             [self.delegate keyHandler:self didSelectCandidateAtIndex:gCurrentCandidateController.selectedCandidateIndex candidateController:gCurrentCandidateController];
             return YES;
         }
@@ -1711,7 +1711,7 @@ InputMode InputModePlainBopomofo = @"org.openvanilla.inputmethod.McBopomofo.Plai
         return YES;
     }
 
-    if (charCode == 13 || input.isEnter) {
+    if (input.isReturnOrEnter) {
 
         if ([state isKindOfClass:[InputStateNumber class]]) {
             InputStateNumber *numberState = (InputStateNumber *)state;
